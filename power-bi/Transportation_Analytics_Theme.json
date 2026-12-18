@@ -1,0 +1,14 @@
+﻿{
+  "name": "Transportation Analytics",
+  "dataColors": [
+    "#1B4332",
+    "#4B6F44",
+    "#8FA876",
+    "#C8D5A9",
+    "#2D3B2D",
+    "#6B8E5A"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1A1A1A",
+  "tableAccent": "#1B4332"
+}
