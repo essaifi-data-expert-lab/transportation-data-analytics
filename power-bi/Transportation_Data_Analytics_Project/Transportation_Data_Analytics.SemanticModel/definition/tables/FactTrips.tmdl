@@ -1,0 +1,157 @@
+table FactTrips
+	lineageTag: 5eb8f67e-e94b-45bc-a7bc-36d01a9c5fb9
+
+	column trip_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 8b07aac6-e641-4dea-9a03-2a73cd33280b
+		summarizeBy: none
+		sourceColumn: trip_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_id
+		dataType: int64
+		formatString: 0
+		lineageTag: de179d8e-5850-4533-9254-3cf66c63923e
+		summarizeBy: none
+		sourceColumn: vehicle_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a093cdd-0f8a-4b3d-9457-7cdedb7fcade
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c762ec7-1fe5-41b5-8833-6eb709254a40
+		summarizeBy: none
+		sourceColumn: driver_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column trip_start_time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: fe192064-604b-4420-a44d-1d24dc0cae29
+		summarizeBy: none
+		sourceColumn: trip_start_time
+
+		variation Variation
+			isDefault
+			relationship: afdcad30-bae8-46f5-b2e5-8cc6c662d955
+			defaultHierarchy: LocalDateTable_023cd006-db7f-4b16-a5a1-082ab5aeb7e6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column trip_end_time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 7308ff0f-44f8-468e-be74-147adf760d6b
+		summarizeBy: none
+		sourceColumn: trip_end_time
+
+		variation Variation
+			isDefault
+			relationship: 794e6ece-9eef-4ea3-9184-f6c6fd1e162d
+			defaultHierarchy: LocalDateTable_b7ee8b6d-9bf7-4b93-b384-f00dd8bd982d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_km
+		dataType: double
+		lineageTag: 3eaf470a-9c97-477c-9c00-03e93458c0ed
+		summarizeBy: sum
+		sourceColumn: distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fare_amount
+		dataType: double
+		lineageTag: 3a78b404-46d0-4e8a-92b5-f32c95b92ca8
+		summarizeBy: sum
+		sourceColumn: fare_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column last_updated_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4a862d31-b15f-4329-8f8d-8f6e796d8674
+		summarizeBy: none
+		sourceColumn: last_updated_timestamp
+
+		variation Variation
+			isDefault
+			relationship: 191e9130-5e64-4af2-8815-467dc4d778ec
+			defaultHierarchy: LocalDateTable_e14e59c7-6c04-425d-83b1-3cc917fe900d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Trip Date' = DATEVALUE(FactTrips[trip_start_time])
+		formatString: General Date
+		lineageTag: aa829004-7195-4683-9843-dff722d1328e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactTrips = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs(
+				        "dbc-82ef9168-7c13.cloud.databricks.com",
+				        "/sql/1.0/warehouses/e6e11d32cde1cb5e",
+				        [
+				            QueryTags = null,
+				            EnableAutomaticProxyDiscovery = "enabled",
+				            Implementation = "2.0",
+				            Protocol = null,
+				            Catalog = "pysparkdbt",
+				            Database = "gold"
+				        ]
+				    ),
+				
+				    Navigation = Source{
+				        [
+				            Item = "facttrips",
+				            Schema = "gold",
+				            Catalog = "pysparkdbt",
+				            Kind = "Table"
+				        ]
+				    }[Data],
+				
+				    FilteredCurrentRecords = Table.SelectRows(
+				        Navigation,
+				        each [dbt_valid_to] = #datetime(9999, 12, 31, 0, 0, 0)
+				    ),
+				
+				    RemovedTechnicalColumns = Table.RemoveColumns(
+				        FilteredCurrentRecords,
+				        {
+				            "dbt_scd_id",
+				            "dbt_updated_at",
+				            "dbt_valid_from",
+				            "dbt_valid_to"
+				        },
+				        MissingField.Ignore
+				    )
+				
+				in
+				    RemovedTechnicalColumns
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

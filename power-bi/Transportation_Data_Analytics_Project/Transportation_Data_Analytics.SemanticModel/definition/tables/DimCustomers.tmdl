@@ -1,0 +1,141 @@
+table DimCustomers
+	isHidden
+	lineageTag: b57b0bf0-097c-4fc5-966b-c93885b17014
+
+	column customer_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9b50cf08-3ebb-43e4-b1ae-a3922fcb86c1
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column email
+		dataType: string
+		isHidden
+		lineageTag: f2724c48-9ccb-44b8-b0a7-eeb483ef8baa
+		summarizeBy: none
+		sourceColumn: email
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column phone_number
+		dataType: string
+		isHidden
+		lineageTag: 9cf9ab69-6341-4fb5-ab1b-02e227947cac
+		summarizeBy: none
+		sourceColumn: phone_number
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		isHidden
+		lineageTag: 201b144b-449a-4a11-a122-0c750ba907f6
+		summarizeBy: none
+		sourceColumn: city
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column signup_date
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 6cd762f8-6e64-4a71-beee-fca1fc27ea88
+		summarizeBy: none
+		sourceColumn: signup_date
+
+		variation Variation
+			isDefault
+			relationship: 305cc038-f1da-4284-b1e8-83f6fa25165f
+			defaultHierarchy: LocalDateTable_b72f0063-d8b4-4abc-82e4-586c2f1b27cb.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_updated_timestamp
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 7e1c08ea-f596-4915-900e-0a53813abbdc
+		summarizeBy: none
+		sourceColumn: last_updated_timestamp
+
+		variation Variation
+			isDefault
+			relationship: d6550e8b-35a9-4e61-a389-ebfbc024715c
+			defaultHierarchy: LocalDateTable_5ccf67db-96f9-44e9-9300-4a37c7108870.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column domain
+		dataType: string
+		isHidden
+		lineageTag: 193adc0e-7a16-4e59-a761-e863e4f89506
+		summarizeBy: none
+		sourceColumn: domain
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_name
+		dataType: string
+		isHidden
+		lineageTag: e24c7549-6356-499c-a6f5-82faf426065e
+		summarizeBy: none
+		sourceColumn: full_name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimCustomers = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs(
+				        "dbc-82ef9168-7c13.cloud.databricks.com",
+				        "/sql/1.0/warehouses/e6e11d32cde1cb5e",
+				        [QueryTags = null, EnableAutomaticProxyDiscovery = "enabled",
+				         Implementation = "2.0", Protocol = null,
+				         Catalog = "pysparkdbt", Database = "gold"]
+				    ),
+				    Navigation = Source{[Item = "dimcustomers", Schema = "gold",
+				        Catalog = "pysparkdbt", Kind = "Table"]}[Data],
+				
+				    FilteredCurrentRecords = Table.SelectRows(
+				        Navigation,
+				        each [dbt_valid_to] = #datetime(9999, 12, 31, 0, 0, 0)
+				    ),
+				
+				    RemovedTechnicalColumns = Table.RemoveColumns(
+				        FilteredCurrentRecords,
+				        {"dbt_scd_id", "dbt_updated_at",
+				         "dbt_valid_from", "dbt_valid_to", "process_timestamp"},
+				        MissingField.Ignore
+				    )
+				in
+				    RemovedTechnicalColumns
+
+	changedProperty = Name
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

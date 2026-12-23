@@ -1,0 +1,73 @@
+table _Measures
+	lineageTag: ea1150ee-1b68-4118-9709-a06f862ab45d
+
+	measure 'Total Trips' =
+			
+			DISTINCTCOUNT(FactTrips[trip_id])
+		formatString: 0
+		lineageTag: 62418286-9f49-49b6-8bba-134a1dd8eb7b
+
+	measure 'Total Trip Fares' =
+			
+			SUM(FactTrips[fare_amount])
+		lineageTag: 69ec7f84-4c0d-41e9-b3a3-1c55df86fa52
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average Trip Fare' =
+			
+			AVERAGE(FactTrips[fare_amount])
+		lineageTag: 5661fb27-82f0-4194-b3f8-b0c879e6e451
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Distance (KM)' = round(SUM(FactTrips[distance_km]),2)
+		lineageTag: c09cec92-0e19-4d01-97a9-f0889b55afb4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average Trip Distance (KM)' = AVERAGE(FactTrips[distance_km])
+		lineageTag: ab8a3264-21ac-4d5f-a26d-3385e3f3fe93
+
+	measure 'Total Customers' = DISTINCTCOUNT(DimCustomers[customer_id])
+		lineageTag: 4cb8d6f3-c3ab-4356-b315-72818b4d6552
+
+	measure 'Total Drivers' = DISTINCTCOUNT(DimDrivers[driver_id])
+		lineageTag: 1a9e5798-1ac9-495d-a4d0-b738aa2fb242
+
+	measure 'Total Vehicles' = DISTINCTCOUNT(DimVehicles[vehicle_id])
+		lineageTag: dcd11100-c9cc-41ae-bd9c-10ac2755196e
+
+	measure 'Total Payment Attempts' = COUNTROWS(FactPayments)
+		lineageTag: 9512e64d-5d6f-441a-9268-7966b3cda6b2
+
+	measure 'Successful Payments' = CALCULATE(COUNTROWS(FactPayments), FactPayments[payment_status] = "Success")
+		lineageTag: f30a3855-6def-4f3f-a987-70974e07f266
+
+	measure 'Failed Payments' = CALCULATE(COUNTROWS(FactPayments), FactPayments[payment_status] = "Failed")
+		lineageTag: 60a8a070-dc18-4027-ae9f-d91c1ea0cfb1
+
+	measure 'Pending Payments' = CALCULATE(COUNTROWS(FactPayments), FactPayments[payment_status] = "Pending")
+		lineageTag: 21a90303-18dc-408a-8618-80591224149e
+
+	measure 'Successful Payment Amount' = CALCULATE(SUM(FactPayments[amount]), FactPayments[payment_status] = "Success")
+		lineageTag: 3782dd64-56f5-46d3-b6f2-fea7d3626296
+
+	measure 'Payment Success Rate' = DIVIDE([Successful Payments], [Total Payment Attempts], 0)
+		lineageTag: bc942927-92a9-40cc-b506-cdc45cef14c5
+
+	column Value
+		isHidden
+		lineageTag: e544a7ec-67ef-4116-92d4-57db21ac7843
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = { "Measures" }
+
+	annotation PBI_Id = 7784e886048d4eecb32a882a6d67c8e8
+

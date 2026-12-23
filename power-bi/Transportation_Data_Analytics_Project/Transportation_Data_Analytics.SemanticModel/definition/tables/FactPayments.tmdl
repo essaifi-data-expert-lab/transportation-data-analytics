@@ -1,0 +1,124 @@
+table FactPayments
+	lineageTag: d88e3af6-1610-4c98-815d-623bc6dc1174
+
+	column payment_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9dadce33-b461-43eb-9071-59c49dba3ba9
+		summarizeBy: sum
+		sourceColumn: payment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column trip_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 09183c30-36b0-43d0-a972-d61c0ea87d31
+		summarizeBy: none
+		sourceColumn: trip_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 8acb110e-1420-4337-8485-c1c1c0338d29
+		summarizeBy: sum
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method
+		dataType: string
+		lineageTag: 70953007-113a-4e93-a1bd-808a6b3109d6
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_status
+		dataType: string
+		lineageTag: d9fddfc0-8916-47af-8a96-5afa392a969e
+		summarizeBy: none
+		sourceColumn: payment_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: double
+		lineageTag: 12778f6a-ecae-494c-9c2c-04444a81a783
+		summarizeBy: sum
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column transaction_time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9cbc8236-04bd-45f2-b3f9-f64abc2eb627
+		summarizeBy: none
+		sourceColumn: transaction_time
+
+		variation Variation
+			isDefault
+			relationship: 2b5252d5-158c-49a9-812e-78c66650cd86
+			defaultHierarchy: LocalDateTable_a9a04246-bac4-46ee-9961-75a0863db2d6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_updated_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d8c42b9f-d2cf-464f-a5a8-b964964c9a23
+		summarizeBy: none
+		sourceColumn: last_updated_timestamp
+
+		variation Variation
+			isDefault
+			relationship: 01bff838-eb44-4a91-9bfa-321dddc809fc
+			defaultHierarchy: LocalDateTable_c2a91b27-fe71-4ed8-b2e1-6d7ab7e623c6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column online_payment_status
+		dataType: string
+		lineageTag: 739d07e8-0039-452d-9c76-c1d5a448607f
+		summarizeBy: none
+		sourceColumn: online_payment_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactPayments = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs(
+				        "dbc-82ef9168-7c13.cloud.databricks.com",
+				        "/sql/1.0/warehouses/e6e11d32cde1cb5e",
+				        [QueryTags = null, EnableAutomaticProxyDiscovery = "enabled",
+				         Implementation = "2.0", Protocol = null,
+				         Catalog = "pysparkdbt", Database = "gold"]
+				    ),
+				    Navigation = Source{[Item = "dimpayments", Schema = "gold",
+				        Catalog = "pysparkdbt", Kind = "Table"]}[Data],
+				
+				    FilteredCurrentRecords = Table.SelectRows(
+				        Navigation,
+				        each [dbt_valid_to] = #datetime(9999, 12, 31, 0, 0, 0)
+				    ),
+				
+				    RemovedTechnicalColumns = Table.RemoveColumns(
+				        FilteredCurrentRecords,
+				        {"dbt_scd_id", "dbt_updated_at",
+				         "dbt_valid_from", "dbt_valid_to", "process_timestamp"},
+				        MissingField.Ignore
+				    )
+				in
+				    RemovedTechnicalColumns
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

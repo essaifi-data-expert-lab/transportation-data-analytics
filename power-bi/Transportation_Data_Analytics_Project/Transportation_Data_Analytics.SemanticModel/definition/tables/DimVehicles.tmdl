@@ -1,0 +1,99 @@
+table DimVehicles
+	lineageTag: db599f87-04d6-44bc-87e6-d1ffc682246f
+
+	column vehicle_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 14eb0452-4cfc-40b1-a428-2baa8b83f6dc
+		summarizeBy: none
+		sourceColumn: vehicle_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column license_plate
+		dataType: string
+		lineageTag: ab03ecdb-63c2-475c-bda8-9ecee40500bb
+		summarizeBy: none
+		sourceColumn: license_plate
+
+		annotation SummarizationSetBy = Automatic
+
+	column model
+		dataType: string
+		lineageTag: 3083a857-fc56-46d7-abe9-fd7a4c3312e1
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column make
+		dataType: string
+		lineageTag: 9e85a792-fc7f-40d4-ac2f-98feadccd125
+		summarizeBy: none
+		sourceColumn: make
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c970e0b-47e3-41b3-87b5-c01652b6265f
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_type
+		dataType: string
+		lineageTag: c44d58ce-e9e1-4e61-9065-77eb2818d22f
+		summarizeBy: none
+		sourceColumn: vehicle_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_updated_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: eaefd932-7ad3-48da-8e01-8d2d95a978bb
+		summarizeBy: none
+		sourceColumn: last_updated_timestamp
+
+		variation Variation
+			isDefault
+			relationship: ca510d26-6642-4ff9-a7ba-6b4fffc89600
+			defaultHierarchy: LocalDateTable_8aa04463-a5ae-462f-9618-0b9b00dd6eaf.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimVehicles = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs(
+				        "dbc-82ef9168-7c13.cloud.databricks.com",
+				        "/sql/1.0/warehouses/e6e11d32cde1cb5e",
+				        [QueryTags = null, EnableAutomaticProxyDiscovery = "enabled",
+				         Implementation = "2.0", Protocol = null,
+				         Catalog = "pysparkdbt", Database = "gold"]
+				    ),
+				    Navigation = Source{[Item = "dimvehicles", Schema = "gold",
+				        Catalog = "pysparkdbt", Kind = "Table"]}[Data],
+				
+				    FilteredCurrentRecords = Table.SelectRows(
+				        Navigation,
+				        each [dbt_valid_to] = #datetime(9999, 12, 31, 0, 0, 0)
+				    ),
+				
+				    RemovedTechnicalColumns = Table.RemoveColumns(
+				        FilteredCurrentRecords,
+				        {"dbt_scd_id", "dbt_updated_at",
+				         "dbt_valid_from", "dbt_valid_to", "process_timestamp"},
+				        MissingField.Ignore
+				    )
+				in
+				    RemovedTechnicalColumns
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

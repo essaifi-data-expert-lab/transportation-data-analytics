@@ -1,0 +1,105 @@
+table DimDate
+	lineageTag: a0555f28-485a-4b8d-bb40-a6e036c5152c
+
+	column Date
+		formatString: General Date
+		lineageTag: 052ef3d5-338c-42eb-8401-48f3978ca318
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: f2fe38d9-9946-4f29-90a7-6d2bfa1a9d7c
+			defaultHierarchy: LocalDateTable_00062190-e0f5-4eb7-ac26-5d6ec5411f31.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: e7462da2-b362-43cc-a95b-dca796b80b31
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		formatString: 0
+		lineageTag: d10a4051-8cae-4bd2-a45a-7cbecb202a07
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: bd33a04d-c451-46fb-a262-e45f170308d1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month'
+		lineageTag: 68df9e38-d31a-4ab5-9023-c61675101c6e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+		sortByColumn: YearMonthSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 5009a514-ea9b-43fe-b86f-e91a2b8c3bdb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day
+		formatString: 0
+		lineageTag: 005f76ed-ed4b-4244-80b8-50ac6c0841c6
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Day]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Name'
+		lineageTag: 71015871-0975-4a3f-9d10-5db74e2c1733
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Day Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthSort = YEAR(DimDate[Date]) * 100 + MONTH(DimDate[Date])
+		formatString: 0
+		lineageTag: 1a92bf6d-cbf7-4c9b-aaba-3e282bc14d88
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDate = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS(
+				    CALENDAR(
+				        MINX(FactTrips, DATEVALUE(FactTrips[trip_start_time])),
+				        MAXX(FactTrips, DATEVALUE(FactTrips[trip_start_time]))
+				    ),
+				    "Year", YEAR([Date]),
+				    "Month Number", MONTH([Date]),
+				    "Month", FORMAT([Date], "MMMM"),
+				    "Year Month", FORMAT([Date], "yyyy-MM"),
+				    "Quarter", "Q" & FORMAT([Date], "Q"),
+				    "Day", DAY([Date]),
+				    "Day Name", FORMAT([Date], "dddd")
+				)
+
+	annotation PBI_Id = 47c1ad912eb648a4ac96a9a767cea3a5
+

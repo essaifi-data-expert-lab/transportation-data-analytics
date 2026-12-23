@@ -1,0 +1,70 @@
+relationship 305cc038-f1da-4284-b1e8-83f6fa25165f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DimCustomers.signup_date
+	toColumn: LocalDateTable_b72f0063-d8b4-4abc-82e4-586c2f1b27cb.Date
+
+relationship d6550e8b-35a9-4e61-a389-ebfbc024715c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DimCustomers.last_updated_timestamp
+	toColumn: LocalDateTable_5ccf67db-96f9-44e9-9300-4a37c7108870.Date
+
+relationship 329dac84-65d1-4d88-8334-1b49251b9c4c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DimDrivers.last_updated_timestamp
+	toColumn: LocalDateTable_797923c9-e3c0-47f4-b6e5-8b240b7dc208.Date
+
+relationship 2b5252d5-158c-49a9-812e-78c66650cd86
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactPayments.transaction_time
+	toColumn: LocalDateTable_a9a04246-bac4-46ee-9961-75a0863db2d6.Date
+
+relationship 01bff838-eb44-4a91-9bfa-321dddc809fc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactPayments.last_updated_timestamp
+	toColumn: LocalDateTable_c2a91b27-fe71-4ed8-b2e1-6d7ab7e623c6.Date
+
+relationship ca510d26-6642-4ff9-a7ba-6b4fffc89600
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DimVehicles.last_updated_timestamp
+	toColumn: LocalDateTable_8aa04463-a5ae-462f-9618-0b9b00dd6eaf.Date
+
+relationship afdcad30-bae8-46f5-b2e5-8cc6c662d955
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactTrips.trip_start_time
+	toColumn: LocalDateTable_023cd006-db7f-4b16-a5a1-082ab5aeb7e6.Date
+
+relationship 794e6ece-9eef-4ea3-9184-f6c6fd1e162d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactTrips.trip_end_time
+	toColumn: LocalDateTable_b7ee8b6d-9bf7-4b93-b384-f00dd8bd982d.Date
+
+relationship 191e9130-5e64-4af2-8815-467dc4d778ec
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactTrips.last_updated_timestamp
+	toColumn: LocalDateTable_e14e59c7-6c04-425d-83b1-3cc917fe900d.Date
+
+relationship AutoDetected_e7492990-4f7f-4f06-8553-4a5774fe1948
+	fromColumn: FactTrips.customer_id
+	toColumn: DimCustomers.customer_id
+
+relationship AutoDetected_99724284-2536-4059-86f9-6216ec651137
+	fromColumn: FactTrips.driver_id
+	toColumn: DimDrivers.driver_id
+
+relationship 305cbaa7-dfee-7d16-c71b-8abc1133db1a
+	fromColumn: FactTrips.vehicle_id
+	toColumn: DimVehicles.vehicle_id
+
+relationship 83141f52-9e6e-dc71-370f-7260bb569450
+	fromColumn: FactPayments.trip_id
+	toColumn: FactTrips.trip_id
+
+relationship f2fe38d9-9946-4f29-90a7-6d2bfa1a9d7c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DimDate.Date
+	toColumn: LocalDateTable_00062190-e0f5-4eb7-ac26-5d6ec5411f31.Date
+
+relationship 59bb8883-b86e-fc5a-4b05-3b7e4502ce43
+	fromColumn: FactTrips.'Trip Date'
+	toColumn: DimDate.Date
+

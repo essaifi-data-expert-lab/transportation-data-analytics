@@ -1,0 +1,38 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["DimCustomers","DimDrivers","FactPayments","DimVehicles","FactTrips"]
+
+annotation __TEdtr = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DimCustomers
+ref table DateTableTemplate_f90dc456-cf90-4b0e-8ad4-43dcbae695b9
+ref table LocalDateTable_b72f0063-d8b4-4abc-82e4-586c2f1b27cb
+ref table LocalDateTable_5ccf67db-96f9-44e9-9300-4a37c7108870
+ref table DimDrivers
+ref table LocalDateTable_797923c9-e3c0-47f4-b6e5-8b240b7dc208
+ref table FactPayments
+ref table LocalDateTable_a9a04246-bac4-46ee-9961-75a0863db2d6
+ref table LocalDateTable_c2a91b27-fe71-4ed8-b2e1-6d7ab7e623c6
+ref table DimVehicles
+ref table LocalDateTable_8aa04463-a5ae-462f-9618-0b9b00dd6eaf
+ref table FactTrips
+ref table LocalDateTable_023cd006-db7f-4b16-a5a1-082ab5aeb7e6
+ref table LocalDateTable_b7ee8b6d-9bf7-4b93-b384-f00dd8bd982d
+ref table LocalDateTable_e14e59c7-6c04-425d-83b1-3cc917fe900d
+ref table DimDate
+ref table LocalDateTable_00062190-e0f5-4eb7-ac26-5d6ec5411f31
+ref table _Measures
+
+ref cultureInfo en-US
+
